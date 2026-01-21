@@ -1,145 +1,62 @@
-# symlink-and-move Tool Suite
+# Bash Function Build & Install System
 
-A multicall binary system for managing file operations with symlink creation and mount point management.
+A minimalist toolkit designed to transform live Bash functions into portable, standalone "multicall" binaries. This system allows you to package functions currently loaded in your RAM into a single executable file that can be distributed or installed system-wide.
 
-## Parameters
+## 🚀 Overview
 
-### Main Command: `symlink-and-move`
-The primary function that handles file operations with symlink creation.
+The system consists of two primary engines:
+* **`bash-build-install`**: The builder engine. It extracts function definitions from the environment, wraps them in a dynamic router, and generates a bash script artifact.
+* **`bash-build-uninstall`**: The cleanup engine. It removes the generated binaries and any associated symlinks from the installation directory.
 
-**Usage:**
-```bash
-symlink-and-move [options]
-```
+## 🛠 How it Works
 
-**Note:** Specific parameters for `symlink-and-move` are not defined in the provided build/uninstall scripts. Refer to the actual implementation of the `symlink-and-move` function for detailed parameter information.
+The builder uses a "Multicall" architecture. A single script contains multiple function definitions and a router that checks `basename $0`. 
 
-### Helper Commands:
+1.  **Dumping**: It uses `declare -f` to pull the source code of functions directly from the active shell session.
+2.  **Routing**: It injects a router logic at the bottom of the file.
+3.  **Linking**: If installed, it creates symlinks for secondary functions pointing back to the main binary. When you run a symlink, the script identifies which function to execute based on the name used to call it.
 
-#### `symlink-and-move-list-home-mounts`
-Lists home directory mount points.
 
-**Usage:**
-```bash
-symlink-and-move-list-home-mounts
-```
 
-**Parameters:** None - this is a standalone utility function.
-
-#### `symlink-and-move-remove-home-mounts`
-Removes home directory mount points.
-
-**Usage:**
-```bash
-symlink-and-move-remove-home-mounts
-```
-
-**Parameters:** None - this is a standalone utility function.
-
-#### `symlink-and-move-generate-randomname`
-Generates random names (used internally by the main function).
-
-**Note:** This function is embedded in the multicall binary but does not have a direct command-line interface.
-
-## Installation
+## 📋 Usage
 
 ### Building and Installing
-1. Ensure all required functions are loaded in your shell session
-2. Run the build function with installation flag:
+To package functions into a binary, ensure the functions are sourced in your current shell, then run:
 
 ```bash
-symlink-and-move-build --install
+bash-build-install "main-cmd" "source_func1 source_func2" "alias1 alias2" "/usr/local/bin" --install --sudo
+
 ```
 
-This will:
-- Create a multicall binary at `/usr/local/bin/symlink-and-move`
-- Create symlinks for helper commands
-- Require sudo privileges for installation
+### Parameters
 
-### Building Only (Development)
-To build without installing (outputs temporary file path):
+| Parameter | Description |
+| --- | --- |
+| `main_cmd` | The name of the primary executable file. |
+| `sources_str` | Space-separated list of function names to include in the build. |
+| `aliases_str` | Space-separated list of names that should act as symlinks to the main command. |
+| `install_dir` | The target directory (default: `/usr/local/bin`). |
+| `--install` | Flag to move the artifact to the install directory. |
+| `--sudo` | Use sudo for move and link operations. |
+
+### Uninstalling
+
+To remove the installed tools:
+
 ```bash
-symlink-and-move-build
+bash-build-uninstall "main-cmd" "alias1 alias2" "/usr/local/bin" --sudo
+
 ```
 
-## Usage Examples
+## 🧪 Testing
 
-### Basic Usage
-```bash
-# Use the main function (exact parameters depend on implementation)
-sudo symlink-and-move -m [arguments]
+The project includes a comprehensive test suite located in the `test/` directory, covering:
 
-# List home mounts
-symlink-and-move-list-home-mounts
+* Dry-run artifact generation.
+* Installation logic and file permission handling.
+* Uninstallation and cleanup verification.
+* Tool-specific wrapper execution.
 
-# Remove home mounts
-symlink-and-move-remove-home-mounts
-```
+---
 
-### Installation Example
-```bash
-# Source your function definitions first
-source your-functions-file.sh
-
-# Install the tool suite
-symlink-and-move-build --install
-```
-
-## Uninstallation
-
-To completely remove the tool suite:
-```bash
-# Run the uninstall script
-uninstall-symlink-and-move
-```
-
-Or execute the uninstall function directly if loaded:
-```bash
-uninstall-symlink-and-move
-```
-
-This removes:
-- `/usr/local/bin/symlink-and-move` (main binary)
-- `/usr/local/bin/symlink-and-move-list-home-mounts` (symlink)
-- `/usr/local/bin/symlink-and-move-remove-home-mounts` (symlink)
-- `/usr/local/bin/symlink-and-move-generate-randomname` (if exists)
-
-## Technical Details
-
-### Multicall Binary Architecture
-The system uses a multicall binary pattern where:
-- A single executable (`symlink-and-move`) contains all functions
-- Symlinks point to the main binary with different names
-- The binary detects which function to run based on `$(basename "$0")`
-- Default fallback is the main `symlink-and-move` function
-
-### Required Functions for Building
-The build process requires these functions to be loaded:
-- `symlink-and-move-generate-randomname`
-- `symlink-and-move-list-home-mounts`
-- `symlink-and-move-remove-home-mounts`
-- `symlink-and-move` (main function)
-
-### File Structure After Installation
-```
-/usr/local/bin/
-├── symlink-and-move                    # Main multicall binary
-├── symlink-and-move-list-home-mounts   # Symlink to main binary
-└── symlink-and-move-remove-home-mounts # Symlink to main binary
-```
-
-## Dependencies
-
-- Bash shell
-- Sudo privileges for installation
-- All required functions must be sourced before building
-
-## Notes
-
-- The tool is designed for systems with `/usr/local/bin` in PATH
-- Installation requires appropriate permissions
-- The uninstall script removes all associated files and symlinks
-- Each symlinked command runs the corresponding embedded function
-
-## Copyright
-© 2025 Imre Toth <tothimre@gmail.com> - Proprietary Software.
+© 2025-2026 Imre Toth
